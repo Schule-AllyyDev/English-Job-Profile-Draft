@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelOps | Managed Cybersecurity & Telemetry</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070B14',
+                            900: '#0B1120',
+                            850: '#0F172A',
+                            800: '#111827',
+                            700: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle animations and scrollbar */
+        body {
+            background-color: #0B1120;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        .cyber-grid {
+            background-image: 
+                linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .pulse-dot {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 bg-navy-900/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-20 gap-3 md:gap-0">
+                
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <button onclick="switchTab('services')" class="flex items-center gap-3 text-left group focus:outline-none">
+                        <!-- Custom Minimalist SVG Shield + Pulse Radar Logo -->
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-navy-950 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-500/10 group-hover:border-cyan-400/60 transition-all">
+                            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 3L5 7.5V15.2C5 22.1 9.7 28.4 16 30C22.3 28.4 27 22.1 27 15.2V7.5L16 3Z" stroke="#06B6D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(6, 182, 212, 0.08)"/>
+                                <path d="M8.5 16.5H12L14 12.5L17.5 20.5L19.5 16.5H23.5" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xl font-bold tracking-tight text-white">Sentinel<span class="text-cyan-400">Ops</span></span>
+                                <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">MDR</span>
+                            </div>
+                            <p class="text-xs text-slate-400">Managed Security & Telemetry</p>
+                        </div>
+                    </button>
+
+                    <!-- Live Status Badge on Mobile -->
+                    <div class="flex md:hidden items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700/70 text-xs font-mono text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                        SOC ONLINE
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav aria-label="Main Navigation" class="flex items-center bg-navy-950/90 p-1.5 rounded-xl border border-slate-800/90 overflow-x-auto">
+                    <button id="tab-btn-services" onclick="switchTab('services')" class="nav-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center justify-center gap-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        Overview & Services
+                    </button>
+
+                    <button id="tab-btn-platform" onclick="switchTab('platform')" class="nav-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap flex items-center justify-center gap-2 border border-transparent">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        Monitoring Platform
+                    </button>
+
+                    <button id="tab-btn-profiles" onclick="switchTab('profiles')" class="nav-tab flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200 transition-all whitespace-nowrap flex items-center justify-center gap-2 border border-transparent">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        Job Profiles
+                        <span class="ml-1 px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">1</span>
+                    </button>
+                </nav>
+
+                <!-- Desktop Live Status Indicator -->
+                <div class="hidden lg:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-800/70 border border-slate-700/80 text-xs font-mono text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                    <span>TELEMETRY: <strong class="text-emerald-400 font-semibold">OPTIMAL</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow">
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: OVERVIEW & SERVICES (HOME)                                   -->
+        <!-- =================================================================== -->
+        <section id="view-services" class="tab-view fade-in">
+            <!-- Hero Section -->
+            <div class="relative overflow-hidden cyber-grid border-b border-slate-800/80">
+                <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-navy-900 pointer-events-none"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
+                    <div class="max-w-3xl">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-mono mb-6">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                            24/7 MANAGED DETECTION & RESPONSE
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-6">
+                            Relentless Network Defense & <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Real-Time Telemetry</span>
+                        </h1>
+                        <p class="text-lg sm:text-xl text-slate-300 leading-relaxed mb-8">
+                            SentinelOps safeguards enterprise infrastructure around the clock. We combine continuous SOC analyst operations with high-throughput custom detection engines and automated health monitoring.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button onclick="switchTab('profiles')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-navy-950 font-semibold text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Meet the Engineers / Job Profiles
+                            </button>
+                            <button onclick="switchTab('platform')" class="px-6 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-sm sm:text-base transition-all flex items-center justify-center gap-2">
+                                Explore Detection Platform
+                                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Status / Telemetry Strip -->
+            <div class="bg-navy-950 border-b border-slate-800/80">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="flex items-center justify-between sm:justify-start gap-4 p-3.5 rounded-xl bg-navy-900/90 border border-slate-800">
+                            <div class="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-mono text-slate-400 uppercase">Platform SLA</p>
+                                <p class="text-lg font-bold text-white">99.99% Uptime</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-start gap-4 p-3.5 rounded-xl bg-navy-900/90 border border-slate-800">
+                            <div class="p-2.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-mono text-slate-400 uppercase">Rule Delivery Engine</p>
+                                <p class="text-lg font-bold text-white">Active & Sub-50ms</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-start gap-4 p-3.5 rounded-xl bg-navy-900/90 border border-slate-800">
+                            <div class="p-2.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-mono text-slate-400 uppercase">Coverage Window</p>
+                                <p class="text-lg font-bold text-white">24/7 SOC Telemetry</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Services Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mb-3">Managed Security & Engineering Capabilities</h2>
+                    <p class="text-slate-400 max-w-2xl">Everything we build is engineered to keep client networks protected while giving SOC Analysts crystal-clear visibility.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Service Card 1 -->
+                    <div class="p-6 rounded-2xl bg-navy-800/70 border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2.5">Managed SOC & Detection</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Continuous threat hunting, triage, and incident containment powered by proprietary detection and response tooling tailored for rapid analyst action.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-cyan-400">
+                            <span>TIER-1 TO TIER-3 OPS</span>
+                            <span>24/7/365</span>
+                        </div>
+                    </div>
+
+                    <!-- Service Card 2 -->
+                    <div class="p-6 rounded-2xl bg-navy-800/70 border border-slate-800 hover:border-emerald-500/40 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2.5">Real-Time Telemetry & Error Monitoring</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                Deep application and service observability using Sentry and centralized logging pipelines to catch anomalies across active environments before outages occur.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-emerald-400">
+                            <span>PROACTIVE TRIAGE</span>
+                            <span>ZERO-BLINDSPOT</span>
+                        </div>
+                    </div>
+
+                    <!-- Service Card 3 -->
+                    <div class="p-6 rounded-2xl bg-navy-800/70 border border-slate-800 hover:border-cyan-500/40 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-5">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2.5">Custom Rule Engines & APIs</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                                High-reliability C# backend services and React analyst consoles delivering granular detection rules, customer-specific endpoint filters, and audited CRUD APIs.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-indigo-400">
+                            <span>C# / .NET + REACT</span>
+                            <span>SWAGGER VERIFIED</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: MONITORING PLATFORM                                          -->
+        <!-- =================================================================== -->
+        <section id="view-platform" class="tab-view hidden fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">Internal Flagship Tooling</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-3">SentinelCore Detection & Response Suite</h2>
+                        <p class="text-slate-400 mt-2 max-w-2xl">
+                            Built in-house for our SOC Analysts. Powered by a resilient C# backend, a responsive React interface, and proactive Sentry error monitoring.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('profiles')" class="self-start lg:self-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-sm font-medium border border-slate-700 transition-all flex items-center gap-2">
+                        Meet the Developers Behind This Tool
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                </div>
+
+                <!-- Interactive Architecture & Live Rule Feed Simulation -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Column: Stack Architecture -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="p-6 rounded-2xl bg-navy-800/80 border border-slate-800">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                                Platform Architecture
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="p-4 rounded-xl bg-navy-900 border border-slate-800">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-cyan-300 text-sm">Backend Services (C# / .NET)</span>
+                                        <span class="text-xs font-mono text-slate-400">Core Engine</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Handles rule persistence, customer-scoped endpoint filtering, and RESTful CRUD APIs validated via Swagger before production rollout.
+                                    </p>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-navy-900 border border-slate-800">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-emerald-300 text-sm">Analyst Console (React)</span>
+                                        <span class="text-xs font-mono text-slate-400">Frontend UI</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Consumes rule endpoints in real time so SOC Analysts can inspect alerts, tune detection logic, and respond to network events.
+                                    </p>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-navy-900 border border-slate-800">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-amber-300 text-sm">Error Observability (Sentry)</span>
+                                        <span class="text-xs font-mono text-slate-400">Active Guard</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        Captures exceptions across deployed environments in real time, enabling engineers to spot and escalate potential bugs early.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Simulated Interactive Rule & Telemetry Console -->
+                    <div class="lg:col-span-7">
+                        <div class="rounded-2xl bg-navy-950 border border-slate-800 overflow-hidden shadow-xl">
+                            <div class="px-5 py-3.5 bg-navy-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                    <span class="ml-2 text-xs font-mono text-slate-400">GET /api/v1/detection-rules?customerFilter=active</span>
+                                </div>
+                                <button onclick="simulateRuleFetch()" class="px-3 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-mono transition-all">
+                                    Test Endpoint (200 OK)
+                                </button>
+                            </div>
+                            <div class="p-5 font-mono text-xs sm:text-sm space-y-4">
+                                <div class="flex items-center justify-between text-slate-400 border-b border-slate-800/80 pb-3">
+                                    <span>Swagger Validation: <strong class="text-emerald-400">PASSED</strong></span>
+                                    <span id="api-latency">Latency: 24ms</span>
+                                </div>
+                                <pre id="api-output" class="text-slate-300 overflow-x-auto leading-relaxed bg-navy-900/70 p-4 rounded-xl border border-slate-800/80">{
+  "status": "healthy",
+  "environment": "production-eu-central",
+  "sentryErrorCount": 0,
+  "activeRules": [
+    {
+      "ruleId": "RULE-4092",
+      "name": "Suspicious Lateral SMB Enumeration",
+      "severity": "HIGH",
+      "customerScoped": true
+    },
+    {
+      "ruleId": "RULE-4108",
+      "name": "Anomalous Outbound DNS Tunneling",
+      "severity": "CRITICAL",
+      "customerScoped": true
+    }
+  ]
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 3: JOB PROFILES (FEATURING ALI'S PROFILE)                       -->
+        <!-- =================================================================== -->
+        <section id="view-profiles" class="tab-view hidden fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+                
+                <!-- Section Header -->
+                <div class="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-mono mb-3">
+                            ENGINEERING & SOC TOOLING TEAM
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-white">Developer & Specialist Profiles</h2>
+                        <p class="text-slate-400 mt-1.5">Meet the engineers building, maintaining, and hardening SentinelOps' core security software.</p>
+                    </div>
+                    <div class="text-xs font-mono text-slate-400 bg-navy-800 px-3.5 py-2 rounded-xl border border-slate-700/80">
+                        Active Profiles: <span class="text-white font-semibold">1 Featured Engineer</span>
+                    </div>
+                </div>
+
+                <!-- Two-Column Profile Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- Left Column: Profile Identity Card -->
+                    <aside class="lg:col-span-4 rounded-3xl bg-navy-800/85 border border-slate-700/80 p-6 sm:p-8 shadow-xl lg:sticky lg:top-28">
+                        <div class="flex flex-col items-center text-center">
+                            <!-- Avatar 'A' -->
+                            <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-cyan-500 to-emerald-500 p-0.5 shadow-lg shadow-cyan-500/20 mb-5">
+                                <div class="w-full h-full rounded-[14px] bg-navy-950 flex items-center justify-center">
+                                    <span class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">A</span>
+                                </div>
+                            </div>
+
+                            <!-- Name & Age -->
+                            <div class="flex items-center justify-center gap-2.5 mb-1">
+                                <h3 class="text-2xl sm:text-3xl font-bold text-white">Ali</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-slate-900 text-slate-300 border border-slate-700">Age 20</span>
+                            </div>
+
+                            <!-- Role -->
+                            <p class="text-sm sm:text-base font-medium text-cyan-400 mb-4">
+                                Technical Dual Apprentice — Software Development
+                            </p>
+
+                            <!-- Status Badge -->
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-mono mb-6">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                                Backend & SOC Tooling
+                            </div>
+                        </div>
+
+                        <!-- Core Tech Stack Badges -->
+                        <div class="pt-6 border-t border-slate-800">
+                            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-3 text-center">Tech Stack & Tools</h4>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">C#</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30">React</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30">Swagger</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-rose-500/10 text-rose-300 border border-rose-500/30">Sentry</span>
+                                <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">SQL / CRUD APIs</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Metadata -->
+                        <div class="mt-6 pt-6 border-t border-slate-800 space-y-3 text-xs">
+                            <div class="flex items-center justify-between text-slate-400">
+                                <span>Primary Focus</span>
+                                <span class="font-mono text-slate-200">Backend Development</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-400">
+                                <span>Core Product</span>
+                                <span class="font-mono text-slate-200">Detection & Response Tool</span>
+                            </div>
+                            <div class="flex items-center justify-between text-slate-400">
+                                <span>Target Users</span>
+                                <span class="font-mono text-slate-200">SOC-Analysts</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Right Column: Structured Breakdown, Word-for-Word Intro & Field Note -->
+                    <div class="lg:col-span-8 space-y-6">
+                        
+                        <!-- 1. Word-for-Word Intro & Team Context -->
+                        <div class="rounded-3xl bg-navy-800/85 border border-slate-700/80 p-6 sm:p-8 shadow-xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                    Introduction & Team Role
+                                </h4>
+                            </div>
+                            <div class="space-y-4 text-slate-200 leading-relaxed text-[15px] sm:text-base">
+                                <p>
+                                    Hey, my name is Ali and I am 20 years old. Currently, I work as a technical dual apprentice with a focus on software development.
+                                </p>
+                                <p>
+                                    I work with a large, yet wonderful team that mainly consists of backend developers and a couple of frontend developers. Together, we build a detection and response tool for our SOC-Analysts. We use C# to develop the backend and React for the frontend. Personally, I work mainly in the backend and love developing new features, implementing improvements and fixing detected bugs so that our software gets more robust.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 2. Key Highlights & Recent Work (Bullet Points) -->
+                        <div class="rounded-3xl bg-navy-800/85 border border-slate-700/80 p-6 sm:p-8 shadow-xl">
+                            <h4 class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-5 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Key Highlights & Recent Work
+                            </h4>
+                            <ul class="space-y-4 text-sm sm:text-[15px] text-slate-300">
+                                <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-navy-900/80 border border-slate-800">
+                                    <span class="w-2 h-2 rounded-full bg-cyan-400 mt-2 shrink-0"></span>
+                                    <div>
+                                        <strong class="text-white font-semibold">Rule Delivery CRUD-API:</strong> Over the last few weeks, mainly worked on developing a new CRUD-API to deliver specific rules from the database to the frontend.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-navy-900/80 border border-slate-800">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400 mt-2 shrink-0"></span>
+                                    <div>
+                                        <strong class="text-white font-semibold">API Verification with Swagger:</strong> Used Swagger for testing to ensure that the API behaves as expected before rollout.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-navy-900/80 border border-slate-800">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
+                                    <div>
+                                        <strong class="text-white font-semibold">Customer Endpoint Filter:</strong> Created a customer filter for another endpoint, gaining significant hands-on backend experience.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-navy-900/80 border border-slate-800">
+                                    <span class="w-2 h-2 rounded-full bg-rose-400 mt-2 shrink-0"></span>
+                                    <div>
+                                        <strong class="text-white font-semibold">Proactive Error Monitoring with Sentry:</strong> Uses Sentry during free time to monitor errors logged across active environments and reports them to a senior developer to raise awareness about potential bugs.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 3. Workflow Notes (In a Nutshell) -->
+                        <div class="rounded-3xl bg-navy-800/85 border border-slate-700/80 p-6 sm:p-8 shadow-xl">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                                <h4 class="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    Workflow Notes // In a Nutshell
+                                </h4>
+                                <span class="text-xs font-mono text-slate-400">Standard Delivery Cycle</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                <div class="p-4 rounded-2xl bg-navy-900 border border-slate-800">
+                                    <span class="text-xs font-mono text-cyan-400 block mb-1">01 // TICKETS</span>
+                                    <p class="text-sm font-medium text-white">Get tickets for given requirements</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-navy-900 border border-slate-800">
+                                    <span class="text-xs font-mono text-cyan-400 block mb-1">02 // DEVELOP</span>
+                                    <p class="text-sm font-medium text-white">Build features or improvements</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-navy-900 border border-slate-800">
+                                    <span class="text-xs font-mono text-emerald-400 block mb-1">03 // TEST</span>
+                                    <p class="text-sm font-medium text-white">Verify changes (Swagger & checks)</p>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-navy-900 border border-slate-800">
+                                    <span class="text-xs font-mono text-emerald-400 block mb-1">04 // COMMIT</span>
+                                    <p class="text-sm font-medium text-white">Commit to actively deployed environments</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Field Note Callout Card (Exact Word-for-Word Closing) -->
+                        <div class="rounded-3xl bg-gradient-to-r from-cyan-950/50 via-navy-900 to-emerald-950/40 border border-cyan-500/30 p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                            <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-300 mb-3">
+                                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                                Field Note
+                            </div>
+                            <blockquote class="text-slate-100 text-[15px] sm:text-base leading-relaxed">
+                                “Although it seems like a background service but it is what keeps your network safe throughout the day. I might dislike the lack of appreciation regarding my field but seeing analysts spam your teams channel on a Friday afternoon because of a layer 8 problem is funny nonetheless.”
+                            </blockquote>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-950 border-t border-slate-800/80 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="font-semibold text-slate-200">SentinelOps</span>
+                <span>— Managed Cybersecurity & Monitoring Infrastructure</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="switchTab('services')" class="hover:text-cyan-400 transition-colors">Services</button>
+                <button onclick="switchTab('platform')" class="hover:text-cyan-400 transition-colors">Platform</button>
+                <button onclick="switchTab('profiles')" class="hover:text-cyan-400 transition-colors">Job Profiles</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Tab & Platform Simulation Logic -->
+    <script>
+        /**
+         * Switches active navigation tab and reveals the corresponding view section.
+         * @param {string} tabName - 'services' | 'platform' | 'profiles'
+         */
+        function switchTab(tabName) {
+            // Hide all tab views
+            const views = document.querySelectorAll('.tab-view');
+            views.forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Reset all nav tab button styles
+            const buttons = document.querySelectorAll('.nav-tab');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30', 'shadow-sm');
+                btn.classList.add('text-slate-400', 'border-transparent');
+            });
+
+            // Show target view
+            const activeView = document.getElementById(`view-${tabName}`);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+            }
+
+            // Highlight target nav button
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'border-transparent');
+                activeBtn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30', 'shadow-sm');
+            }
+
+            // Smooth scroll to top when changing views
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Simulates a Swagger-verified API response on the Monitoring Platform tab.
+         */
+        function simulateRuleFetch() {
+            const latencyEl = document.getElementById('api-latency');
+            const outputEl = document.getElementById('api-output');
+            const randomLatency = Math.floor(Math.random() * 18) + 14;
+            const timestamp = new Date().toISOString();
+
+            latencyEl.innerHTML = `Latency: <strong class="text-emerald-400">${randomLatency}ms</strong>`;
+            outputEl.textContent = JSON.stringify({
+                status: "healthy",
+                verifiedVia: "Swagger OpenAPI 3.0",
+                timestamp: timestamp,
+                sentryErrorCount: 0,
+                activeRules: [
+                    {
+                        ruleId: "RULE-4092",
+                        name: "Suspicious Lateral SMB Enumeration",
+                        severity: "HIGH",
+                        customerScoped: true
+                    },
+                    {
+                        ruleId: "RULE-4108",
+                        name: "Anomalous Outbound DNS Tunneling",
+                        severity: "CRITICAL",
+                        customerScoped: true
+                    },
+                    {
+                        ruleId: "RULE-4115",
+                        name: "Unusual Friday Afternoon Layer-8 Spike",
+                        severity: "INFO",
+                        customerScoped: true
+                    }
+                ]
+            }, null, 2);
+        }
+    </script>
+</body>
+</html>
